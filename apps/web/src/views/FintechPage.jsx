@@ -1,361 +1,1090 @@
-import React from 'react';
+import React from "react";
+import Link from "next/link";
 
-import Link from 'next/link';
 import {
     ArrowRight,
     ArrowUpRight,
     ChevronRight,
     Check,
     Clock,
-    FileText,
-    IndianRupee,
+    ShieldCheck,
     ShieldAlert,
     Gauge,
     Cloud,
     Banknote,
     Server,
-    ShieldCheck,
     Bot,
-} from 'lucide-react';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
-import TrustedStrip from '@/components/TrustedStrip';
-import SectionHeading from '@/components/SectionHeading';
-import IconTile from '@/components/IconTile';
-import Reveal from '@/components/Reveal';
-import Seo from '@/components/Seo';
-import { INDUSTRY_CARDS } from '@/data/site';
+    FileCheck2,
+    Database,
+    LockKeyhole,
+    Activity,
+    Building2,
+    Cpu,
+    Network,
+    Landmark,
+    FileSearch,
+    Fingerprint,
+    Scale,
+    CircleHelp,
+    Zap,
+    ChartNoAxesCombined,
+    Workflow,
+    ScanSearch,
+    BadgeCheck,
+    IndianRupee,
+} from "lucide-react";
 
-const fintech = INDUSTRY_CARDS.find((i) => i.key === 'fintech');
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import TrustedStrip from "@/components/TrustedStrip";
+import SectionHeading from "@/components/SectionHeading";
+import IconTile from "@/components/IconTile";
+import Reveal from "@/components/Reveal";
+import Seo from "@/components/Seo";
+
+import { INDUSTRY_CARDS } from "@/data/site";
+
+const fintech = INDUSTRY_CARDS.find((item) => item.key === "fintech");
+
+/* -------------------------------------------------------------------------- */
+/*                                  DATA                                      */
+/* -------------------------------------------------------------------------- */
+
+const INDUSTRY_SHIFTS = [
+    {
+        number: "01",
+        icon: Scale,
+        title: "Increasing regulatory expectations",
+        description:
+            "Digital lending, payment services and financial technology platforms face increasingly detailed expectations around technology risk, cybersecurity, governance and operational controls.",
+        label: "REGULATORY READINESS",
+    },
+    {
+        number: "02",
+        icon: Cpu,
+        title: "AI is becoming part of financial products",
+        description:
+            "Credit scoring, fraud detection, bank statement analysis and collections workflows increasingly depend on AI models that require reliable, affordable and appropriately located compute.",
+        label: "AI INFRASTRUCTURE",
+    },
+];
 
 const CHALLENGES = [
     {
+        number: "01",
         icon: Gauge,
-        title: 'Real-time fraud detection at scale',
-        body: 'Card-not-present and UPI fraud moves in milliseconds. Your inference layer must score every transaction without adding latency to the checkout.',
+        title: "Fraud checks that slow down checkout",
+        description:
+            "A fraud score is only useful when it arrives quickly. Additional latency in payment flows can affect the customer experience and conversion. Shared cloud GPUs may also produce inconsistent latency under changing traffic.",
+        tag: "PERFORMANCE",
     },
     {
+        number: "02",
         icon: ShieldAlert,
-        title: 'PCI DSS & RBI compliance',
-        body: 'PCI DSS 4.0, the RBI cyber-security framework and DPDP all demand auditable controls, segmentation and evidence — a moving target for lean teams.',
+        title: "Compliance work that nobody owns",
+        description:
+            "PCI DSS requires ongoing evidence that security controls work. RBI requirements can also involve incident reporting, testing and vendor oversight. For lean teams, maintaining this evidence can become difficult.",
+        tag: "COMPLIANCE",
     },
     {
+        number: "03",
         icon: Cloud,
-        title: 'Cloud GPU costs',
-        body: 'Running risk and recommendation models on public-cloud GPUs burns cash fast. TCO spirals the moment you scale beyond a pilot.',
+        title: "A GPU bill that grows faster than revenue",
+        description:
+            "An AI model that is inexpensive during a pilot can become a significant operating expense when it starts processing large transaction volumes.",
+        tag: "INFRASTRUCTURE",
     },
     {
+        number: "04",
         icon: Banknote,
-        title: 'Security reviews from bank partners',
-        body: 'Partner banks and NBFCs run their own VAPT and architecture reviews before integration. Fail twice and the deal stalls for a quarter.',
+        title: "Partner-bank reviews that delay launches",
+        description:
+            "Partner banks may request architecture diagrams, penetration test reports, security policies and evidence of remediation before allowing an integration to proceed.",
+        tag: "PARTNER ASSURANCE",
     },
 ];
 
-const SOLUTIONS_HELP = [
+const COMPLIANCE_ITEMS = [
+    {
+        icon: Database,
+        title: "Data storage and localisation",
+        description:
+            "Understand where payment and financial data is stored, processed and accessed, including applicable localisation requirements.",
+    },
+    {
+        icon: Activity,
+        title: "Incident reporting",
+        description:
+            "Maintain an incident response process that accounts for applicable CERT-In reporting timelines and relevant RBI reporting obligations.",
+    },
+    {
+        icon: LockKeyhole,
+        title: "PCI DSS scope",
+        description:
+            "Understand the scope of payment environments, including the scripts and components that load on payment pages.",
+    },
+    {
+        icon: FileCheck2,
+        title: "Secure development evidence",
+        description:
+            "Maintain evidence of code scanning, vulnerability assessments, penetration testing and remediation activities.",
+    },
+    {
+        icon: Fingerprint,
+        title: "DPDP requirements",
+        description:
+            "Address consent, purpose limitation, appropriate retention and processes for handling personal data breaches.",
+    },
+    {
+        icon: Network,
+        title: "Third-party vendor risk",
+        description:
+            "Maintain visibility into cloud, KYC, SMS, analytics and other vendors that may form part of your partner's risk assessment.",
+    },
+];
+
+const SOLUTIONS = [
     {
         icon: Server,
-        slug: 'neuralcore',
-        name: 'NeuralCore',
-        title: 'Low-latency inference clusters & colocation',
-        body: 'Right-sized GPU clusters and certified Indian colocation that serve fraud and risk models in milliseconds — at a fraction of public-cloud GPU cost.',
+        number: "01",
+        name: "NeuralCore",
+        category: "AI INFRASTRUCTURE",
+        title: "Compute for fraud and risk models.",
+        description:
+            "We assess what your models actually need and recommend an infrastructure setup that meets your workload and latency requirements.",
+        features: [
+            "GPU workload assessment",
+            "Infrastructure sizing",
+            "Cloud versus dedicated compute evaluation",
+            "Indian colocation options where appropriate",
+        ],
+        href: "/neuralcore",
+        linkText: "Explore NeuralCore",
     },
     {
         icon: ShieldCheck,
-        slug: 'aegis360',
-        name: 'Aegis360',
-        title: 'VAPT, SOC & PCI DSS readiness',
-        body: 'CEH-certified penetration testing, 24×7 managed detection and a vCISO-led path to PCI DSS and RBI compliance — so partner-bank reviews pass first time.',
+        number: "02",
+        name: "Aegis360",
+        category: "CYBERSECURITY",
+        title: "Security you can demonstrate to partner banks.",
+        description:
+            "Build a stronger security posture with testing, monitoring and compliance support designed around practical remediation and evidence.",
+        features: [
+            "StrikeTest penetration testing",
+            "VigilSOC security monitoring",
+            "ComplyEdge compliance support",
+            "Security reporting and remediation",
+        ],
+        href: "/aegis360",
+        linkText: "Explore Aegis360",
     },
     {
         icon: Bot,
-        slug: 'appmind',
-        name: 'AppMind',
-        title: 'Lending & payment apps with AI KYC',
-        body: 'Secure-by-design lending, payments and wealth apps with AI document verification, KYC and fraud checks engineered in from day one.',
+        number: "03",
+        name: "AppMind",
+        category: "AI APP ENGINEERING",
+        title: "Lending and payment applications built properly.",
+        description:
+            "Develop secure web and mobile applications with AI-assisted KYC and document processing, supported by security practices throughout development.",
+        features: [
+            "Secure web and mobile applications",
+            "AI-assisted KYC workflows",
+            "Financial document processing",
+            "Security scanning during development",
+        ],
+        href: "/appmind",
+        linkText: "Explore AppMind",
     },
 ];
 
-const STORIES = [
+const AI_USE_CASES = [
     {
-        tag: 'Fintech · NeuralCore',
-        title: 'NBFC cuts inference cost 40% with on-prem GPU cluster',
-        challenge: 'Real-time credit-scoring models on public-cloud GPUs cost ₹18 lakh a month and added 90 ms of latency to loan decisions.',
-        solution: 'NeuralCore designed a 4-node L40S cluster in a Mumbai colocation facility with a Kubernetes serving platform and burst-to-cloud failover.',
-        result: 'Inference latency down to 38 ms, monthly compute cost cut 40%, 100% in-country data residency for RBI compliance.',
+        icon: FileSearch,
+        number: "01",
+        title: "Financial document intelligence",
+        description:
+            "Read and process bank statements, salary slips and income tax returns to support underwriting workflows.",
+        flow: ["Documents", "AI processing", "Review"],
     },
     {
-        tag: 'Fintech · Aegis360 + AppMind',
-        title: 'Payment app clears partner-bank security review on first attempt',
-        challenge: 'A lending fintech failed two consecutive partner-bank security reviews — SAST findings and weak authentication blocked the integration.',
-        solution: 'AppMind rebuilt the app through Aegis360’s secure SDLC with SAST/DAST in CI/CD, MFA and a pre-launch penetration test aligned to OWASP ASVS.',
-        result: 'Third-party audit cleared on the first attempt; integration go-live moved up by a full quarter.',
-    },
-];
-
-const POSTS = [
-    {
-        slug: 'data-center-not-ready-for-ai',
-        category: 'NeuralCore · Infrastructure',
-        title: 'Why Your Data Center Isn’t Ready for AI (And What to Fix First)',
-        excerpt: 'Most AI stalls not on models but on racks that overheat and GPUs that sit idle. A practical fix-first checklist for regulated teams.',
-        date: 'Aug 2026',
-        readTime: '6 min read',
+        icon: Bot,
+        number: "02",
+        title: "Private operational assistants",
+        description:
+            "Give operations and collections teams an assistant that can answer questions using internal policies and loan documents.",
+        flow: ["Internal data", "Private assistant", "Team insights"],
     },
     {
-        slug: 'automating-vapt-in-2026',
-        category: 'Aegis360 · Security',
-        title: 'How Security Companies Automate VAPT in 2026 — SAST, DAST, SCA in CI/CD',
-        excerpt: 'Pen-testing once a year no longer cuts it. Here’s how we pipeline security into every release without slowing engineers down.',
-        date: 'Jul 2026',
-        readTime: '8 min read',
+        icon: Scale,
+        number: "03",
+        title: "Explainable credit decisions",
+        description:
+            "Build workflows that help teams understand and communicate the factors behind credit-related decisions.",
+        flow: ["Risk signals", "Decision context", "Explanation"],
     },
     {
-        slug: 'rag-explained-safely',
-        category: 'AppMind · AI Engineering',
-        title: 'RAG Explained: How to Let AI Read Your Documents Safely',
-        excerpt: 'Retrieval-augmented generation lets LLMs answer from your private data — without it ever leaving your control. A bank-safe pattern.',
-        date: 'Jul 2026',
-        readTime: '5 min read',
+        icon: ChartNoAxesCombined,
+        number: "04",
+        title: "Continuous compliance evidence",
+        description:
+            "Move towards collecting and organising compliance evidence continuously instead of preparing everything immediately before an audit.",
+        flow: ["Security controls", "Evidence", "Audit readiness"],
     },
 ];
 
-const FintechPage = () => (
-    <div className="min-h-screen bg-ink text-mist">
-        {/* Helmet removed for Next.js metadata */}
-        <Seo
-            title="Fintech — AI Infrastructure, Cybersecurity & App Engineering | Networsys"
-            description="Networsys helps fintechs move fast without breaking trust — real-time fraud compute, PCI DSS & RBI compliance, and AI-native lending and payment apps."
-            image={fintech.image}
-            siteName="Networsys Technologies"
-        />
+const FAQS = [
+    {
+        question:
+            "Do we need PCI DSS if a payment gateway handles the cards?",
+        answer:
+            "Probably, although the scope may be smaller. The pages and scripts that load the gateway's payment form can still be in scope. We help you understand which assessment route applies and how to keep the scope appropriately defined.",
+    },
+    {
+        question: "What does a partner bank usually ask for?",
+        answer:
+            "Expect requests for a recent VAPT report with findings addressed, an architecture diagram, information about where your data is stored, security policies, an incident response plan and evidence of access controls. Each bank may structure its questionnaire differently, so your evidence should be mapped to its specific requirements.",
+    },
+    {
+        question: "Cloud GPUs or our own hardware for fraud models?",
+        answer:
+            "If your workload is variable or you are still early, cloud infrastructure may be a better fit. If you are processing steady, high volumes around the clock, dedicated hardware in an Indian colocation facility may be worth evaluating. The right choice depends on your actual workload, latency targets and total cost. Our AI Infra Readiness Audit can help assess these factors.",
+    },
+    {
+        question: "How fast do we have to report a cyber incident?",
+        answer:
+            "The applicable reporting timeline depends on the incident and the organisation's regulatory obligations. CERT-In directions specify a six-hour reporting requirement for covered incidents. Additional RBI reporting requirements may also apply to regulated entities. Your incident response process should identify the applicable obligations and responsible reporting contacts.",
+    },
+];
 
-        <Navbar />
+/* -------------------------------------------------------------------------- */
+/*                              SMALL COMPONENTS                              */
+/* -------------------------------------------------------------------------- */
 
-        {/* HERO */}
-        <section className="section-glow-ink relative flex min-h-[100dvh] items-center overflow-hidden">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_36rem_at_50%_120%,rgba(5,7,12,0.9),transparent)]" />
+function Eyebrow({ children, light = false }) {
+    return (
+        <span
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[10px] font-bold uppercase tracking-[0.24em] ${
+                light
+                    ? "border-white/15 bg-white/[0.06] text-white/75"
+                    : "border-white/10 bg-white/[0.04] text-mist/70"
+            }`}
+        >
+            <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-ember to-pulse" />
+            {children}
+        </span>
+    );
+}
 
-            <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pb-24 pt-32 sm:px-8 lg:grid-cols-[1.15fr_1fr] lg:gap-6 lg:pb-20">
-                {/* Left: copy */}
+function SectionLabel({ children }) {
+    return (
+        <span className="text-xs font-bold uppercase tracking-[0.25em] text-pulse">
+            {children}
+        </span>
+    );
+}
+
+function PrimaryButton({ href, children }) {
+    return (
+        <Link
+            href={href}
+            className="btn-solid inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-bold"
+        >
+            {children}
+            <ArrowRight size={16} />
+        </Link>
+    );
+}
+
+function SecondaryButton({ href, children }) {
+    return (
+        <Link
+            href={href}
+            className="btn-gradient inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-semibold"
+        >
+            {children}
+            <ArrowUpRight size={16} />
+        </Link>
+    );
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                   HERO                                     */
+/* -------------------------------------------------------------------------- */
+
+function FintechHero() {
+    return (
+        <section className="section-glow-ink relative flex min-h-[760px] items-center overflow-hidden pb-20 pt-32 sm:min-h-[820px] sm:pt-36 lg:min-h-[850px] lg:pb-24">
+            {/* Background effects */}
+            <div className="pointer-events-none absolute inset-0">
+                <div className="absolute -right-40 top-10 h-[420px] w-[420px] rounded-full bg-pulse/10 blur-[130px]" />
+                <div className="absolute -bottom-40 -left-40 h-[420px] w-[420px] rounded-full bg-ember/10 blur-[130px]" />
+
+                <div
+                    className="absolute inset-0 opacity-[0.12]"
+                    style={{
+                        backgroundImage:
+                            "linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px)",
+                        backgroundSize: "65px 65px",
+                        maskImage:
+                            "linear-gradient(to bottom, black, transparent 90%)",
+                    }}
+                />
+            </div>
+
+            <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.08fr_.92fr] lg:gap-10">
+                {/* Left content */}
                 <div className="max-w-2xl">
                     <Reveal>
-                        <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1.5 text-xs text-mist/55">
-                            <Link href="/" className="transition hover:text-pulse">Home</Link>
-                            <ChevronRight size={13} className="text-mist/30" />
-                            <span className="transition hover:text-pulse">Industries</span>
-                            <ChevronRight size={13} className="text-mist/30" />
-                            <span className="font-semibold text-pulse">Fintech</span>
+                        <nav
+                            aria-label="Breadcrumb"
+                            className="mb-8 flex flex-wrap items-center gap-2 text-xs text-mist/50"
+                        >
+                            <Link
+                                href="/"
+                                className="transition hover:text-pulse"
+                            >
+                                Home
+                            </Link>
+
+                            <ChevronRight size={13} />
+
+                            <span>Industries</span>
+
+                            <ChevronRight size={13} />
+
+                            <span className="font-semibold text-pulse">
+                                FinTech
+                            </span>
                         </nav>
                     </Reveal>
 
                     <Reveal delay={0.08}>
-                        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-mist/80 backdrop-blur">
-                            <IndianRupee size={13} className="text-ember" />
-                            Industry · Fintech
-                        </span>
+                        <Eyebrow>
+                            <IndianRupee size={13} />
+                            Industry · Financial Technology
+                        </Eyebrow>
                     </Reveal>
 
-                    <Reveal delay={0.16}>
-                        <h1 className="mt-7 font-display text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
-                            Move Fast Without <span className="text-gradient">Breaking Trust.</span>
+                    <Reveal delay={0.15}>
+                        <h1 className="mt-7 font-display text-[clamp(2.7rem,6vw,5.5rem)] font-bold leading-[1.04] tracking-[-0.055em] text-white">
+                            Move Fast
+                            <br />
+                            Without
+                            <br />
+                            <span className="text-gradient">
+                                Breaking Trust.
+                            </span>
                         </h1>
                     </Reveal>
 
-                    <Reveal delay={0.24}>
-                        <p className="mt-6 max-w-xl text-base leading-relaxed text-mist/85 sm:text-lg">
-                            Payments, lending and wealth platforms need real-time compute, bulletproof security and
-                            RBI/PCI compliance — without slowing product velocity.
+                    <Reveal delay={0.23}>
+                        <p className="mt-7 max-w-xl text-base leading-8 text-mist/75 sm:text-lg">
+                            Every fintech product depends on trust. From
+                            partner-bank security reviews and payment
+                            requirements to AI infrastructure and secure
+                            applications, your technology needs to be ready
+                            before the next opportunity arrives.
                         </p>
                     </Reveal>
 
-                    <Reveal delay={0.32} className="mt-10 flex flex-wrap items-center gap-4">
-                        <Link href="/contact" className="btn-solid inline-flex min-h-[48px] items-center gap-2 px-7 py-3.5 text-sm font-semibold">
-                            Talk to a Fintech Specialist
-                            <ArrowRight size={16} />
-                        </Link>
-                        <a href="#challenges" className="btn-gradient inline-flex min-h-[48px] items-center gap-2 px-7 py-3.5 text-sm font-semibold">
-                            See Your Challenges
-                        </a>
+                    <Reveal
+                        delay={0.3}
+                        className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
+                    >
+                        <PrimaryButton href="/contact">
+                            Talk to a FinTech Specialist
+                        </PrimaryButton>
+
+                        <SecondaryButton href="#challenges">
+                            Explore the Challenges
+                        </SecondaryButton>
+                    </Reveal>
+
+                    <Reveal delay={0.38}>
+                        <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-4 border-t border-white/10 pt-7">
+                            {[
+                                "AI Infrastructure",
+                                "Cybersecurity",
+                                "App Engineering",
+                            ].map((item) => (
+                                <div
+                                    key={item}
+                                    className="flex items-center gap-2 text-xs font-medium text-mist/60"
+                                >
+                                    <Check
+                                        size={14}
+                                        className="text-pulse"
+                                    />
+                                    {item}
+                                </div>
+                            ))}
+                        </div>
                     </Reveal>
                 </div>
 
-                {/* Right: image */}
-                <Reveal delay={0.25} className="relative">
-                    <div className="relative mx-auto aspect-square w-full max-w-[30rem]">
-                        <div className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(242,107,33,0.18),transparent_62%)]" />
-                        <div className="glass-card overflow-hidden p-2">
-                            <img
-                                src={fintech.image}
-                                alt={fintech.alt}
-                                loading="lazy"
-                                className="w-full rounded-2xl object-cover"
-                            />
+                {/* Right visual */}
+                <Reveal delay={0.2} className="relative mx-auto w-full max-w-xl">
+                    <div className="relative">
+                        <div className="absolute inset-0 scale-90 rounded-full bg-pulse/10 blur-[100px]" />
+
+                        <div className="glass-card relative overflow-hidden rounded-[30px] p-3 sm:p-4">
+                            <div className="relative aspect-[4/4.2] overflow-hidden rounded-[22px] bg-[#0b1f3a]">
+                                {fintech?.image ? (
+                                    <img
+                                        src={fintech.image}
+                                        alt={
+                                            fintech.alt ||
+                                            "Financial technology infrastructure"
+                                        }
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="flex h-full flex-col items-center justify-center gap-5">
+                                        <div className="rounded-3xl border border-white/10 bg-white/[0.05] p-8">
+                                            <Landmark
+                                                size={80}
+                                                strokeWidth={1}
+                                                className="text-pulse"
+                                            />
+                                        </div>
+                                        <span className="text-sm font-semibold tracking-widest text-white/70">
+                                            FINANCIAL TECHNOLOGY
+                                        </span>
+                                    </div>
+                                )}
+
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#05070c]/90 via-transparent to-[#05070c]/10" />
+
+                                <div className="absolute bottom-5 left-5 right-5 sm:bottom-7 sm:left-7 sm:right-7">
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-pulse">
+                                        Built around trust
+                                    </p>
+
+                                    <h2 className="mt-2 max-w-sm font-display text-2xl font-bold leading-tight text-white sm:text-3xl">
+                                        Infrastructure for the next generation
+                                        of fintech.
+                                    </h2>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Floating feature */}
+                        <div className="glass-card absolute -left-2 top-8 flex items-center gap-3 p-3 sm:-left-8 sm:p-4">
+                            <div className="icon-tile !h-10 !w-10">
+                                <ShieldCheck size={19} />
+                            </div>
+
+                            <div>
+                                <p className="text-xs font-bold text-white">
+                                    Security-first
+                                </p>
+                                <p className="mt-1 text-[10px] text-mist/55">
+                                    Built into every layer
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="glass-card absolute -bottom-5 right-1 flex items-center gap-3 p-3 sm:-right-5 sm:p-4">
+                            <div className="icon-tile !h-10 !w-10">
+                                <Cpu size={19} />
+                            </div>
+
+                            <div>
+                                <p className="text-xs font-bold text-white">
+                                    AI-ready
+                                </p>
+                                <p className="mt-1 text-[10px] text-mist/55">
+                                    Compute that scales
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </Reveal>
             </div>
         </section>
+    );
+}
 
-        <TrustedStrip />
+/* -------------------------------------------------------------------------- */
+/*                              INDUSTRY OVERVIEW                             */
+/* -------------------------------------------------------------------------- */
 
-        {/* YOUR CHALLENGES — 4 cards */}
-        <section id="challenges" className="section-glow relative overflow-hidden py-24 sm:py-32">
-            <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+function FintechOverview() {
+    return (
+        <section className="relative overflow-hidden py-24 sm:py-28 lg:py-32">
+            <div className="mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-[.85fr_1.15fr] lg:items-center lg:gap-20">
+                <Reveal>
+                    <SectionLabel>The changing landscape</SectionLabel>
+
+                    <h2 className="mt-5 font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                        What has changed for{" "}
+                        <span className="text-gradient">fintechs?</span>
+                    </h2>
+
+                    <p className="mt-6 text-base leading-8 text-mist/70">
+                        Fintech companies are operating in an environment
+                        where technology, security and regulatory expectations
+                        increasingly intersect.
+                    </p>
+
+                    <p className="mt-4 text-base leading-8 text-mist/70">
+                        At the same time, AI is becoming part of everyday
+                        financial products. The infrastructure behind these
+                        products needs to be reliable, cost-conscious and
+                        appropriate for the workload.
+                    </p>
+                </Reveal>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                    {INDUSTRY_SHIFTS.map((item, index) => {
+                        const Icon = item.icon;
+
+                        return (
+                            <Reveal
+                                key={item.number}
+                                delay={index * 0.1}
+                                className="h-full"
+                            >
+                                <article className="glass-card flex h-full flex-col p-6 sm:p-7">
+                                    <div className="flex items-center justify-between">
+                                        <div className="icon-tile">
+                                            <Icon size={22} />
+                                        </div>
+
+                                        <span className="font-display text-4xl font-bold text-white/10">
+                                            {item.number}
+                                        </span>
+                                    </div>
+
+                                    <p className="mt-7 text-[10px] font-bold tracking-[0.2em] text-pulse">
+                                        {item.label}
+                                    </p>
+
+                                    <h3 className="mt-3 font-display text-xl font-bold leading-snug text-white">
+                                        {item.title}
+                                    </h3>
+
+                                    <p className="mt-4 text-sm leading-7 text-mist/65">
+                                        {item.description}
+                                    </p>
+                                </article>
+                            </Reveal>
+                        );
+                    })}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  CHALLENGES                                */
+/* -------------------------------------------------------------------------- */
+
+function FintechChallenges() {
+    return (
+        <section
+            id="challenges"
+            className="section-glow relative scroll-mt-24 overflow-hidden py-24 sm:py-28 lg:py-32"
+        >
+            <div className="mx-auto max-w-7xl px-5 sm:px-8">
                 <SectionHeading
                     eyebrow="Your challenges"
-                    title={<>Where fintech teams <span className="text-gradient">hit the wall.</span></>}
-                    description="Speed and trust pull in opposite directions. These are the four pressure points we see most often — and where Networsys steps in."
+                    title={
+                        <>
+                            Where fintech teams{" "}
+                            <span className="text-gradient">
+                                usually get stuck.
+                            </span>
+                        </>
+                    }
+                    description="The challenges are not limited to building a financial product. They also involve keeping it fast, secure, affordable and ready for partner reviews."
                 />
 
-                <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                    {CHALLENGES.map((c, i) => (
-                        <Reveal key={c.title} delay={0.07 * i} className="h-full">
-                            <div className="glass-card flex h-full flex-col p-7">
-                                <IconTile icon={c.icon} />
-                                <h3 className="mt-5 font-display text-lg font-bold leading-snug text-white">{c.title}</h3>
-                                <p className="mt-3 flex-1 text-sm leading-relaxed text-mist/75">{c.body}</p>
-                            </div>
-                        </Reveal>
-                    ))}
+                <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+                    {CHALLENGES.map((item, index) => {
+                        const Icon = item.icon;
+
+                        return (
+                            <Reveal
+                                key={item.number}
+                                delay={index * 0.07}
+                                className="h-full"
+                            >
+                                <article className="glass-card group flex h-full flex-col p-6 transition duration-300 sm:p-7">
+                                    <div className="flex items-start justify-between">
+                                        <IconTile icon={Icon} />
+
+                                        <span className="font-display text-3xl font-bold text-white/10">
+                                            {item.number}
+                                        </span>
+                                    </div>
+
+                                    <p className="mt-7 text-[10px] font-bold tracking-[0.2em] text-pulse">
+                                        {item.tag}
+                                    </p>
+
+                                    <h3 className="mt-3 font-display text-lg font-bold leading-snug text-white">
+                                        {item.title}
+                                    </h3>
+
+                                    <p className="mt-4 flex-1 text-sm leading-7 text-mist/65">
+                                        {item.description}
+                                    </p>
+
+                                    <div className="mt-7 h-px w-full bg-gradient-to-r from-ember/50 via-pulse/30 to-transparent" />
+                                </article>
+                            </Reveal>
+                        );
+                    })}
                 </div>
             </div>
         </section>
+    );
+}
 
-        {/* HOW NETWORSYS HELPS — 3 cards */}
-        <section id="how" className="py-24 sm:py-32">
-            <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+/* -------------------------------------------------------------------------- */
+/*                            COMPLIANCE SECTION                              */
+/* -------------------------------------------------------------------------- */
+
+function FintechCompliance() {
+    return (
+        <section
+            id="compliance"
+            className="relative overflow-hidden py-24 sm:py-28 lg:py-32"
+        >
+            <div className="pointer-events-none absolute -right-40 top-20 h-96 w-96 rounded-full bg-pulse/[0.06] blur-[100px]" />
+
+            <div className="relative mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
+                <Reveal>
+                    <SectionLabel>Regulatory readiness</SectionLabel>
+
+                    <h2 className="mt-5 font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                        What regulators and partners will{" "}
+                        <span className="text-gradient">actually check.</span>
+                    </h2>
+
+                    <p className="mt-6 text-base leading-8 text-mist/70">
+                        The specifics depend on your licence, activities and
+                        partner requirements. However, several areas commonly
+                        appear in fintech security and partner assessments.
+                    </p>
+
+                    <div className="glass-card mt-8 rounded-2xl p-6">
+                        <div className="flex items-center gap-3">
+                            <div className="icon-tile">
+                                <FileCheck2 size={20} />
+                            </div>
+
+                            <div>
+                                <h3 className="font-display text-base font-bold text-white">
+                                    Evidence matters
+                                </h3>
+
+                                <p className="mt-1 text-xs text-mist/55">
+                                    Build, maintain and organise your controls.
+                                </p>
+                            </div>
+                        </div>
+
+                        <p className="mt-5 text-sm leading-7 text-mist/65">
+                            A security control is more useful when your team
+                            can demonstrate how it works, who owns it and
+                            where the supporting evidence is maintained.
+                        </p>
+                    </div>
+
+                    <p className="mt-5 text-xs leading-6 text-mist/45">
+                        Regulatory information is general in nature. Confirm
+                        the current requirements applicable to your
+                        organisation with your legal or compliance adviser.
+                    </p>
+                </Reveal>
+
+                <div className="space-y-3">
+                    {COMPLIANCE_ITEMS.map((item, index) => {
+                        const Icon = item.icon;
+
+                        return (
+                            <Reveal key={item.title} delay={index * 0.06}>
+                                <article className="group flex gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5 transition duration-300 hover:border-pulse/30 hover:bg-white/[0.045] sm:gap-5 sm:p-6">
+                                    <div className="icon-tile !h-11 !w-11 shrink-0">
+                                        <Icon size={19} />
+                                    </div>
+
+                                    <div className="min-w-0 flex-1">
+                                        <h3 className="font-display text-base font-bold text-white sm:text-lg">
+                                            {item.title}
+                                        </h3>
+
+                                        <p className="mt-2 text-sm leading-7 text-mist/60">
+                                            {item.description}
+                                        </p>
+                                    </div>
+
+                                    <Check
+                                        size={17}
+                                        className="mt-1 shrink-0 text-pulse opacity-60 transition group-hover:opacity-100"
+                                    />
+                                </article>
+                            </Reveal>
+                        );
+                    })}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  SOLUTIONS                                 */
+/* -------------------------------------------------------------------------- */
+
+function FintechSolutions() {
+    return (
+        <section
+            id="solutions"
+            className="section-glow relative overflow-hidden py-24 sm:py-28 lg:py-32"
+        >
+            <div className="mx-auto max-w-7xl px-5 sm:px-8">
                 <SectionHeading
                     eyebrow="How Networsys helps"
-                    title={<>Three solutions, <span className="text-gradient">one accountable team.</span></>}
-                    description="Infrastructure, defense and product engineering that ship together — so your fintech can move fast and still clear every audit."
+                    title={
+                        <>
+                            Three capabilities.{" "}
+                            <span className="text-gradient">
+                                One technology partner.
+                            </span>
+                        </>
+                    }
+                    description="Bring infrastructure, cybersecurity and application engineering together under a coordinated technology approach."
                 />
 
-                <div className="mt-16 grid gap-6 lg:grid-cols-3">
-                    {SOLUTIONS_HELP.map((s, i) => (
-                        <Reveal key={s.slug} delay={0.08 * i} className="h-full">
-                            <Link href={`/${s.slug}`} className="glass-card group flex h-full flex-col p-7">
-                                <div className="flex items-center justify-between">
-                                    <IconTile icon={s.icon} />
-                                    <span className="text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-pulse">{s.name}</span>
-                                </div>
-                                <h3 className="mt-5 font-display text-lg font-bold leading-snug text-white">{s.title}</h3>
-                                <p className="mt-3 flex-1 text-sm leading-relaxed text-mist/75">{s.body}</p>
-                                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-white transition group-hover:text-pulse">
-                                    Explore {s.name}
-                                    <ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                                </span>
-                            </Link>
-                        </Reveal>
-                    ))}
+                <div className="mt-14 grid gap-6 lg:mt-16 lg:grid-cols-3">
+                    {SOLUTIONS.map((solution, index) => {
+                        const Icon = solution.icon;
+
+                        return (
+                            <Reveal
+                                key={solution.slug || solution.name}
+                                delay={index * 0.09}
+                                className="h-full"
+                            >
+                                <article className="glass-card group flex h-full flex-col overflow-hidden p-7 sm:p-8">
+                                    <div className="flex items-center justify-between">
+                                        <IconTile icon={Icon} />
+
+                                        <span className="font-display text-4xl font-bold text-white/10">
+                                            {solution.number}
+                                        </span>
+                                    </div>
+
+                                    <p className="mt-7 text-[10px] font-bold tracking-[0.22em] text-pulse">
+                                        {solution.category}
+                                    </p>
+
+                                    <h3 className="mt-3 font-display text-2xl font-bold text-white">
+                                        {solution.name}
+                                    </h3>
+
+                                    <h4 className="mt-3 font-display text-lg font-semibold leading-snug text-white/90">
+                                        {solution.title}
+                                    </h4>
+
+                                    <p className="mt-4 text-sm leading-7 text-mist/65">
+                                        {solution.description}
+                                    </p>
+
+                                    <div className="mt-7 space-y-3 border-t border-white/10 pt-6">
+                                        {solution.features.map((feature) => (
+                                            <div
+                                                key={feature}
+                                                className="flex items-start gap-3 text-sm text-mist/70"
+                                            >
+                                                <Check
+                                                    size={15}
+                                                    className="mt-0.5 shrink-0 text-pulse"
+                                                />
+
+                                                <span>{feature}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <div className="mt-auto pt-8">
+                                        <Link
+                                            href={solution.href}
+                                            className="inline-flex items-center gap-2 text-sm font-bold text-white transition hover:text-pulse"
+                                        >
+                                            {solution.linkText}
+
+                                            <ArrowUpRight
+                                                size={16}
+                                                className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
+                                            />
+                                        </Link>
+                                    </div>
+                                </article>
+                            </Reveal>
+                        );
+                    })}
                 </div>
             </div>
         </section>
+    );
+}
 
-        {/* SUCCESS STORIES — 2 cards */}
-        <section id="stories" className="section-glow relative overflow-hidden py-24 sm:py-32">
-            <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-                <SectionHeading
-                    eyebrow="Success stories"
-                    title={<>Proof from <span className="text-gradient">fintech production.</span></>}
-                    description="Illustrative case studies — to be replaced with real client data before publishing."
-                />
+/* -------------------------------------------------------------------------- */
+/*                                AI USE CASES                                */
+/* -------------------------------------------------------------------------- */
 
-                <div className="mt-16 grid gap-6 lg:grid-cols-2">
-                    {STORIES.map((st, i) => (
-                        <Reveal key={st.title} delay={0.08 * i} className="h-full">
-                            <article className="glass-card flex h-full flex-col p-8">
-                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                    <p className="text-[0.65rem] font-semibold uppercase tracking-[0.28em] text-pulse">{st.tag}</p>
-                                    <span className="rounded-full border border-ember/40 bg-ember/10 px-3 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-ember">
-                                        Sample
-                                    </span>
-                                </div>
-                                <h3 className="mt-5 font-display text-xl font-bold leading-snug text-white">{st.title}</h3>
-                                <div className="mt-6 space-y-5">
-                                    <div>
-                                        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-ember">Challenge</p>
-                                        <p className="mt-2 text-sm leading-relaxed text-mist/80">{st.challenge}</p>
+function FintechAIUseCases() {
+    return (
+        <section
+            id="ai-use-cases"
+            className="relative overflow-hidden py-24 sm:py-28 lg:py-32"
+        >
+            <div className="mx-auto max-w-7xl px-5 sm:px-8">
+                <div className="grid items-end gap-7 lg:grid-cols-[1fr_.7fr]">
+                    <Reveal>
+                        <SectionLabel>AI in financial technology</SectionLabel>
+
+                        <h2 className="mt-5 font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                            Where fintechs are putting{" "}
+                            <span className="text-gradient">AI to work.</span>
+                        </h2>
+                    </Reveal>
+
+                    <Reveal delay={0.1}>
+                        <p className="text-base leading-8 text-mist/65">
+                            AI can support financial workflows beyond
+                            chatbots. The real value comes from connecting
+                            models to the right data, business processes and
+                            appropriate controls.
+                        </p>
+                    </Reveal>
+                </div>
+
+                <div className="mt-14 grid gap-5 sm:grid-cols-2">
+                    {AI_USE_CASES.map((item, index) => {
+                        const Icon = item.icon;
+
+                        return (
+                            <Reveal
+                                key={item.number}
+                                delay={index * 0.07}
+                                className="h-full"
+                            >
+                                <article className="glass-card flex h-full flex-col p-6 sm:p-8">
+                                    <div className="flex items-center justify-between">
+                                        <IconTile icon={Icon} />
+
+                                        <span className="font-display text-4xl font-bold text-white/10">
+                                            {item.number}
+                                        </span>
                                     </div>
-                                    <div>
-                                        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-pulse">Solution</p>
-                                        <p className="mt-2 text-sm leading-relaxed text-mist/80">{st.solution}</p>
+
+                                    <h3 className="mt-7 font-display text-xl font-bold text-white sm:text-2xl">
+                                        {item.title}
+                                    </h3>
+
+                                    <p className="mt-3 text-sm leading-7 text-mist/65">
+                                        {item.description}
+                                    </p>
+
+                                    {/* Workflow visual */}
+                                    <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-white/10 pt-6">
+                                        {item.flow.map((step, stepIndex) => (
+                                            <React.Fragment key={step}>
+                                                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-[10px] font-semibold text-mist/75 sm:text-xs">
+                                                    {step}
+                                                </span>
+
+                                                {stepIndex !==
+                                                    item.flow.length - 1 && (
+                                                    <ArrowRight
+                                                        size={13}
+                                                        className="shrink-0 text-pulse"
+                                                    />
+                                                )}
+                                            </React.Fragment>
+                                        ))}
                                     </div>
-                                    <div>
-                                        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white">Result</p>
-                                        <p className="mt-2 text-sm leading-relaxed text-mist/80">{st.result}</p>
-                                    </div>
-                                </div>
-                            </article>
-                        </Reveal>
-                    ))}
+                                </article>
+                            </Reveal>
+                        );
+                    })}
                 </div>
             </div>
         </section>
+    );
+}
 
-        {/* LATEST INSIGHTS — 3 blog cards */}
-        <section id="insights" className="py-24 sm:py-32">
-            <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-                <SectionHeading
-                    eyebrow="Latest insights"
-                    title={<>Thinking, <span className="text-gradient">for fintech builders.</span></>}
-                    description="Engineering and strategy notes on real-time compute, compliance and AI-native product engineering."
-                />
+/* -------------------------------------------------------------------------- */
+/*                                     FAQ                                    */
+/* -------------------------------------------------------------------------- */
 
-                <div className="mt-16 grid gap-6 md:grid-cols-3">
-                    {POSTS.map((post, i) => (
-                        <Reveal key={post.slug} delay={0.08 * i} className="h-full">
-                            <Link href="/insights" className="glass-card group flex h-full flex-col p-7">
-                                <div className="flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-ember">
-                                    <FileText size={13} strokeWidth={1.5} />
-                                    {post.category}
-                                </div>
-                                <h3 className="mt-4 font-display text-lg font-bold leading-snug text-white transition group-hover:text-pulse">
-                                    {post.title}
-                                </h3>
-                                <p className="mt-3 flex-1 text-sm leading-relaxed text-mist/75">{post.excerpt}</p>
-                                <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-mist/55">
-                                    <span>{post.date}</span>
-                                    <span className="inline-flex items-center gap-1.5">
-                                        <Clock size={12} strokeWidth={1.5} />
-                                        {post.readTime}
-                                    </span>
-                                </div>
-                            </Link>
-                        </Reveal>
-                    ))}
-                </div>
-            </div>
-        </section>
-
-        {/* CTA BAND */}
-        <section className="relative overflow-hidden py-24 sm:py-28">
-            <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+function FintechFAQ() {
+    return (
+        <section
+            id="faqs"
+            className="section-glow relative overflow-hidden py-24 sm:py-28 lg:py-32"
+        >
+            <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[.75fr_1.25fr] lg:gap-20">
                 <Reveal>
-                    <div className="relative overflow-hidden rounded-3xl border border-white/10 px-6 py-14 text-center sm:px-12 sm:py-20">
-                        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(36rem_20rem_at_50%_120%,rgba(242,107,33,0.22),transparent_60%),radial-gradient(40rem_24rem_at_50%_-20%,rgba(34,211,238,0.18),transparent_60%)]" />
-                        <div className="relative z-10 mx-auto max-w-2xl">
-                            <h2 className="font-display text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-4xl lg:text-5xl">
-                                Ship fintech that <span className="text-gradient">regulators trust.</span>
-                            </h2>
-                            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-mist/80">
-                                Talk to a senior Networsys consultant who knows payments, lending and RBI/PCI compliance —
-                                not a sales rep. We’ll map your path in one free 30-minute call.
+                    <SectionLabel>Frequently asked questions</SectionLabel>
+
+                    <h2 className="mt-5 font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                        Questions fintech teams{" "}
+                        <span className="text-gradient">often ask.</span>
+                    </h2>
+
+                    <p className="mt-6 text-base leading-8 text-mist/65">
+                        A few practical questions about payment security,
+                        partner-bank reviews, infrastructure choices and
+                        incident response.
+                    </p>
+
+                    <div className="glass-card mt-8 flex items-center gap-4 p-5">
+                        <div className="icon-tile">
+                            <CircleHelp size={21} />
+                        </div>
+
+                        <div>
+                            <p className="text-sm font-bold text-white">
+                                Have another question?
                             </p>
+
                             <Link
                                 href="/contact"
-                                className="btn-solid mt-9 inline-flex min-h-[48px] items-center gap-2 px-8 py-3.5 text-sm font-semibold"
+                                className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-pulse hover:text-white"
                             >
-                                Talk to a Fintech Specialist
-                                <ArrowRight size={16} />
+                                Talk to our team
+                                <ArrowUpRight size={13} />
                             </Link>
+                        </div>
+                    </div>
+                </Reveal>
+
+                <div className="space-y-3">
+                    {FAQS.map((faq, index) => (
+                        <Reveal key={faq.question} delay={index * 0.06}>
+                            <details className="group rounded-2xl border border-white/10 bg-white/[0.025] transition open:border-pulse/30 open:bg-white/[0.045]">
+                                <summary className="flex cursor-pointer list-none items-center justify-between gap-5 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+                                    <span className="font-display text-sm font-bold leading-6 text-white sm:text-base">
+                                        {faq.question}
+                                    </span>
+
+                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 text-pulse transition duration-300 group-open:rotate-45 group-open:border-pulse/40">
+                                        <span className="text-xl leading-none">
+                                            +
+                                        </span>
+                                    </span>
+                                </summary>
+
+                                <div className="px-5 pb-6 sm:px-6">
+                                    <div className="h-px w-full bg-white/10" />
+
+                                    <p className="pt-5 text-sm leading-7 text-mist/65">
+                                        {faq.answer}
+                                    </p>
+                                </div>
+                            </details>
+                        </Reveal>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                FINAL CTA                                   */
+/* -------------------------------------------------------------------------- */
+
+function FintechCTA() {
+    return (
+        <section className="relative overflow-hidden py-24 sm:py-28 lg:py-32">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8">
+                <Reveal>
+                    <div className="relative overflow-hidden rounded-[28px] border border-white/10 px-6 py-16 text-center sm:px-12 sm:py-20 lg:rounded-[36px]">
+                        {/* Background effects */}
+                        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(36rem_20rem_at_50%_120%,rgba(242,107,33,0.2),transparent_60%),radial-gradient(36rem_20rem_at_50%_-20%,rgba(34,211,238,0.16),transparent_60%)]" />
+
+                        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full border border-white/[0.06]" />
+                        <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full border border-white/[0.06]" />
+
+                        <div className="relative z-10 mx-auto max-w-3xl">
+                            <Eyebrow>Let's build with confidence</Eyebrow>
+
+                            <h2 className="mt-7 font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-6xl">
+                                Build your FinTech platform on a{" "}
+                                <span className="text-gradient">
+                                    stronger foundation.
+                                </span>
+                            </h2>
+
+                            <p className="mx-auto mt-6 max-w-2xl text-sm leading-8 text-mist/70 sm:text-base">
+                                From AI infrastructure and cybersecurity to
+                                secure application development, bring your
+                                technology requirements together with
+                                Networsys.
+                            </p>
+
+                            <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+                                <PrimaryButton href="/contact">
+                                    Talk to an Expert
+                                </PrimaryButton>
+
+                                <SecondaryButton href="/neuralcore">
+                                    Explore Our Solutions
+                                </SecondaryButton>
+                            </div>
                         </div>
                     </div>
                 </Reveal>
             </div>
         </section>
+    );
+}
 
-        <Footer />
-    </div>
-);
+/* -------------------------------------------------------------------------- */
+/*                               MAIN PAGE                                    */
+/* -------------------------------------------------------------------------- */
 
-export default FintechPage;
+export default function FintechPage() {
+    return (
+        <div className="min-h-screen overflow-x-clip bg-ink text-mist">
+            <Seo
+                title="Fintech Cybersecurity & AI Infrastructure in India | Networsys"
+                description="Explore how Networsys helps fintech companies address AI infrastructure, cybersecurity, PCI DSS readiness, partner-bank reviews and secure financial application development."
+                image={fintech?.image}
+                siteName="Networsys Technologies"
+            />
+
+            <Navbar />
+
+            <main>
+                <FintechHero />
+
+                <TrustedStrip />
+
+                <FintechOverview />
+
+                <FintechChallenges />
+
+                <FintechCompliance />
+
+                <FintechSolutions />
+
+                <FintechAIUseCases />
+
+                <FintechFAQ />
+
+                <FintechCTA />
+            </main>
+
+            <Footer />
+        </div>
+    );
+}
